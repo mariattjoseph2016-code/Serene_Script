@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ entry.title }} - Serene Script{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card template-{{ entry.template|default:'default' }} animate-fade-in">
+            <div class="card-body">
+                <h2 class="card-title font-{{ entry.font|default:'default' }}">
+                    {{ entry.title }}
+                    {% if entry.is_public %}
+                        <span class="badge bg-info">Public</span>
+                    {% endif %}
+                </h2>
+                <p class="text-muted">
+                    Written by {{ entry.user.username }} on {{ entry.created_at|date:"F j, Y" }}
+                    {% if entry.updated_at != entry.created_at %}
+                        <br>Last updated on {{ entry.updated_at|date:"F j, Y" }}
+                    {% endif %}
+                </p>
+
+                {% if can_view %}
+                    <div class="card-text mb-4 font-{{ entry.font|default:'default' }}">
+                        {{ entry.content|linebreaks }}
+                    </div>
+                    
+                    {% if user == entry.user %}
+                        <div class="btn-group">
+                            <a href="{% url 'edit_entry' entry.pk %}" class="btn btn-primary">
+                                <i class="bi bi-pencil-square me-2"></i>Edit
+                            </a>
+                            <a href="{% url 'share_entry' entry.pk %}" class="btn btn-success">
+                                <i class="bi bi-share me-2"></i>Share
+                            </a>
+                            <a href="{% url 'export_pdf' entry.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-file-pdf me-2"></i>Export PDF
+                            </a>
+                            <a href="{% url 'delete_entry' entry.pk %}" class="btn btn-danger">
+                                <i class="bi bi-trash me-2"></i>Delete
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info">
+                        This entry is public but requires access permission.
+                        <a href="{% url 'request_access' entry.pk %}" class="btn btn-primary mt-2">
+                            <i class="bi bi-key me-2"></i>Request Access
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% comment %}Add specific font styling based on the entry's font{% endcomment %}
+{% if entry.font %}
+<style>
+    .font-{{ entry.font }} {
+        {% if entry.font == 'default' %}
+        font-family: 'Poppins', sans-serif !important;
+        {% elif entry.font == 'playfair' %}
+        font-family: 'Playfair Display', serif !important;
+        {% elif entry.font == 'roboto-slab' %}
+        font-family: 'Roboto Slab', serif !important;
+        {% elif entry.font == 'merriweather' %}
+        font-family: 'Merriweather', serif !important;
+        {% elif entry.font == 'dancing' %}
+        font-family: 'Dancing Script', cursive !important;
+        {% elif entry.font == 'comic' %}
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        {% elif entry.font == 'impact' %}
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        {% elif entry.font == 'courier' %}
+        font-family: 'Courier New', monospace !important;
+        {% elif entry.font == 'pacifico' %}
+        font-family: 'Pacifico', cursive !important;
+        {% endif %}
+    }
+    
+    .font-{{ entry.font }} * {
+        font-family: inherit !important;
+    }
+</style>
+{% endif %}
+{% endblock %}
+
+<style>
+    /* Template styles - All have the same dimensions and padding, only colors and borders change */
+    .template-default, .template-minimalist, .template-vintage, .template-modern {
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .template-default {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+    }
+    
+    .template-minimalist {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .template-vintage {
+        background-color: #f5e6d3;
+        border: 1px solid #d4c4b1;
+    }
+    
+    .template-modern {
+        background-color: #e3f2fd;
+        border: none;
+        background-image: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        box-shadow: 0 0.5rem 1rem rgba(0, 123, 255, 0.15);
+    }
+    
+    /* Font styles with more distinct differences */
+    .font-default {
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 1rem;
+    }
+    
+    .font-playfair {
+        font-family: 'Playfair Display', serif !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-roboto-slab {
+        font-family: 'Roboto Slab', serif !important;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+    }
+    
+    .font-merriweather {
+        font-family: 'Merriweather', serif !important;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+    
+    .font-dancing {
+        font-family: 'Dancing Script', cursive !important;
+        font-size: 1.2rem;
+    }
+    
+    .font-comic {
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-impact {
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        font-size: 1.05rem;
+        letter-spacing: 0.01em;
+    }
+    
+    .font-courier {
+        font-family: 'Courier New', monospace !important;
+        font-size: 0.95rem;
+        letter-spacing: -0.02em;
+    }
+    
+    .font-pacifico {
+        font-family: 'Pacifico', cursive !important;
+        font-size: 1.15rem;
+    }
+    
+    /* Ensure font styles are properly applied to all elements with font classes */
+    .card-title.font-default, .card-title.font-playfair, .card-title.font-roboto-slab, 
+    .card-title.font-merriweather, .card-title.font-dancing, .card-title.font-comic,
+    .card-title.font-impact, .card-title.font-courier, .card-title.font-pacifico,
+    .card-text.font-default, .card-text.font-playfair, .card-text.font-roboto-slab, 
+    .card-text.font-merriweather, .card-text.font-dancing, .card-text.font-comic,
+    .card-text.font-impact, .card-text.font-courier, .card-text.font-pacifico {
+        font-family: inherit !important;
+    }
+    
+    /* Animation */
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modern template specific styles */
+    .template-modern .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-modern::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        right: -5px;
+        bottom: -5px;
+        background: linear-gradient(45deg, #2196f3, #3f51b5);
+        z-index: -1;
+        border-radius: 15px;
+        opacity: 0.3;
+        filter: blur(8px);
+    }
+
+    /* Minimalist template specific styles */
+    .template-minimalist .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-minimalist::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background-color: #6c757d;
+        opacity: 0.3;
+    }
+    
+    .template-minimalist::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 40%;
+        height: 5px;
+        background-color: #6c757d;
+        opacity: 0.2;
+    }
+</style> 
